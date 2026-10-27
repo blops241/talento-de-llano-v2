@@ -19,7 +19,7 @@ export function Button({
 }: ButtonProps) {
   const styles = {
     primary:
-      "bg-[var(--lime)] text-black hover:bg-[var(--lime-hover)]",
+      "bg-(--lime) text-black hover:bg-(--lime-hover)",
     secondary:
       "bg-white text-black hover:bg-[#eeeeea]",
     ghost:
@@ -37,17 +37,30 @@ export function Button({
   const content = (
     <>
       {children}
-      {showArrow && <ArrowUpRight size={17} strokeWidth={2} />}
+
+      {showArrow && (
+        <ArrowUpRight
+          size={17}
+          strokeWidth={2}
+        />
+      )}
     </>
   );
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link
+        href={href}
+        className={classes}
+      >
         {content}
       </Link>
     );
   }
 
-  return <button className={classes}>{content}</button>;
+  return (
+    <button className={classes}>
+      {content}
+    </button>
+  );
 }

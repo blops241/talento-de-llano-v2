@@ -1,0 +1,471 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  PLAYER
+  GUARDIAN
+  SCOUT
+  INSTITUTION
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING_EMAIL_VERIFICATION
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+enum PlayerAccessStatus {
+  ACTIVE
+  GUARDIAN_REQUIRED
+  GUARDIAN_PENDING
+  SUSPENDED
+}
+
+enum PlayerPosition {
+  PORTERO
+  DEFENSA_CENTRAL
+  LATERAL_DERECHO
+  LATERAL_IZQUIERDO
+  MEDIO_CENTRO
+  MEDIO_DEFENSIVO
+  MEDIO_OFENSIVO
+  EXTREMO_DERECHO
+  EXTREMO_IZQUIERDO
+  DELANTERO
+}
+
+enum DominantFoot {
+  RIGHT
+  LEFT
+  BOTH
+}
+
+enum CompetitiveLevel {
+  RECREATIONAL
+  SCHOOL
+  LOCAL_LEAGUE
+  ACADEMY
+  YOUTH_ACADEMY
+  SEMI_PROFESSIONAL
+  PROFESSIONAL
+}
+
+enum PlayerAvailability {
+  AVAILABLE
+  LISTENING
+  NOT_AVAILABLE
+}
+
+enum GuardianOnboardingIntent {
+  LINK_EXISTING
+  MANAGE_MINOR
+}
+
+enum GuardianPlayerStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  REVOKED
+  SUSPENDED
+}
+
+enum ScoutAccessStatus {
+  UNLINKED
+  PENDING
+  ACTIVE
+  REJECTED
+  REVOKED
+  SUSPENDED
+}
+
+enum ScoutProfessionalFunction {
+  SCOUT
+  COACH
+  SPORTING_DIRECTOR
+  SPORTS_COORDINATOR
+  ANALYST
+  TALENT_RECRUITMENT
+  OTHER
+}
+
+enum ScoutExperienceBand {
+  LESS_THAN_ONE_YEAR
+  ONE_TO_TWO_YEARS
+  THREE_TO_FIVE_YEARS
+  SIX_TO_TEN_YEARS
+  MORE_THAN_TEN_YEARS
+}
+
+enum InstitutionStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum InstitutionScoutStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  REVOKED
+  SUSPENDED
+}
+
+enum LegalDocumentType {
+  TERMS_OF_USE
+  PRIVACY_NOTICE
+  COMMUNITY_GUIDELINES
+  CHILD_SAFETY_POLICY
+  MINOR_AUTHORIZATION
+  MEDIA_AUTHORIZATION
+}
+
+enum ConsentType {
+  MINOR_PROFILE
+  PHOTO_PUBLICATION
+  VIDEO_PUBLICATION
+  SCOUT_PROFILE_ACCESS
+  SPORTS_OPPORTUNITY_CONTACT
+  OPTIONAL_COMMUNICATIONS
+}
+
+enum ConsentStatus {
+  PENDING
+  GRANTED
+  REJECTED
+  REVOKED
+}
+
+model User {
+  id String @id @default(cuid())
+
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  firstName String?
+  lastName  String?
+  birthDate DateTime? @db.Date
+
+  role   UserRole   @default(PLAYER)
+  status UserStatus @default(ACTIVE)
+
+  playerProfile   PlayerProfile?
+  guardianProfile GuardianProfile?
+  scoutProfile    ScoutProfile?
+
+  institutionAccount  Institution?  @relation("InstitutionAccount")
+  institutionsCreated Institution[] @relation("InstitutionCreatedBy")
+
+  legalAcceptances LegalAcceptance[]
+
+  consentsAsSubject  ConsentRecord[] @relation("ConsentSubject")
+  consentsAsGuardian ConsentRecord[] @relation("ConsentGuardian")
+
+  @@index([role])
+  @@index([status])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model PlayerProfile {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  accessStatus PlayerAccessStatus @default(ACTIVE)
+
+  state String
+  city  String
+
+  primaryPosition   PlayerPosition
+  secondaryPosition PlayerPosition?
+
+  dominantFoot DominantFoot
+  heightCm     Int
+
+  competitiveLevel CompetitiveLevel
+  currentClub      String?
+  availability     PlayerAvailability
+
+  bio String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  guardians GuardianPlayer[]
+
+  @@index([primaryPosition])
+  @@index([state])
+  @@index([state, city])
+  @@index([availability])
+  @@index([accessStatus])
+}
+
+model GuardianProfile {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  state String
+  city  String
+
+  onboardingIntent GuardianOnboardingIntent
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  players GuardianPlayer[]
+
+  @@index([state])
+}
+
+model GuardianPlayer {
+  id String @id @default(cuid())
+
+  guardianProfileId String
+  playerProfileId   String
+
+  guardianProfile GuardianProfile @relation(fields: [guardianProfileId], references: [id], onDelete: Cascade)
+  playerProfile   PlayerProfile   @relation(fields: [playerProfileId], references: [id], onDelete: Cascade)
+
+  status GuardianPlayerStatus @default(PENDING)
+
+  relationshipLabel String?
+
+  verifiedAt DateTime?
+  revokedAt  DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guardianProfileId, playerProfileId])
+  @@index([playerProfileId])
+  @@index([status])
+}
+
+model ScoutProfile {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  state String
+  city  String
+
+  professionalFunction ScoutProfessionalFunction
+  experience           ScoutExperienceBand
+
+  claimedInstitutionName String?
+
+  accessStatus ScoutAccessStatus @default(UNLINKED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  institutions InstitutionScout[]
+
+  @@index([state])
+  @@index([accessStatus])
+}
+
+model Institution {
+  id String @id @default(cuid())
+
+  accountUserId String @unique
+  accountUser   User   @relation("InstitutionAccount", fields: [accountUserId], references: [id], onDelete: Restrict)
+
+  name String
+  slug String @unique
+
+  status InstitutionStatus @default(PENDING)
+
+  state String?
+  city  String?
+
+  website String?
+
+  verifiedAt DateTime?
+
+  createdByAdminId String?
+  createdByAdmin   User?   @relation("InstitutionCreatedBy", fields: [createdByAdminId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scouts InstitutionScout[]
+
+  @@index([status])
+  @@index([state])
+}
+
+model InstitutionScout {
+  id String @id @default(cuid())
+
+  institutionId  String
+  scoutProfileId String
+
+  institution  Institution  @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  scoutProfile ScoutProfile @relation(fields: [scoutProfileId], references: [id], onDelete: Cascade)
+
+  status InstitutionScoutStatus @default(PENDING)
+
+  requestedAt DateTime  @default(now())
+  reviewedAt  DateTime?
+  revokedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([institutionId, scoutProfileId])
+  @@index([scoutProfileId])
+  @@index([status])
+}
+
+model LegalDocument {
+  id String @id @default(cuid())
+
+  type  LegalDocumentType @unique
+  slug  String            @unique
+  title String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  versions LegalDocumentVersion[]
+}
+
+model LegalDocumentVersion {
+  id String @id @default(cuid())
+
+  documentId String
+  document   LegalDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  version String
+
+  effectiveAt DateTime
+  publishedAt DateTime?
+
+  isActive Boolean @default(false)
+
+  contentHash String?
+
+  createdAt DateTime @default(now())
+
+  acceptances LegalAcceptance[]
+  consents    ConsentRecord[]
+
+  @@unique([documentId, version])
+  @@index([documentId])
+  @@index([isActive])
+}
+
+model LegalAcceptance {
+  id String @id @default(cuid())
+
+  userId            String
+  documentVersionId String
+
+  user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentVersion LegalDocumentVersion @relation(fields: [documentVersionId], references: [id], onDelete: Restrict)
+
+  acceptedAt DateTime @default(now())
+
+  evidenceReference String?
+
+  @@unique([userId, documentVersionId])
+  @@index([userId])
+  @@index([documentVersionId])
+}
+
+model ConsentRecord {
+  id String @id @default(cuid())
+
+  subjectUserId String
+  subjectUser   User   @relation("ConsentSubject", fields: [subjectUserId], references: [id], onDelete: Cascade)
+
+  guardianUserId String?
+  guardianUser   User?   @relation("ConsentGuardian", fields: [guardianUserId], references: [id], onDelete: SetNull)
+
+  type   ConsentType
+  status ConsentStatus @default(PENDING)
+
+  documentVersionId String?
+  documentVersion   LegalDocumentVersion? @relation(fields: [documentVersionId], references: [id], onDelete: SetNull)
+
+  grantedAt DateTime?
+  revokedAt DateTime?
+
+  scope String?
+
+  evidenceReference String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([subjectUserId])
+  @@index([guardianUserId])
+  @@index([type])
+  @@index([status])
+}

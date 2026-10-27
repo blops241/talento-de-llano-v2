@@ -1,28 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f3ed;
-  --foreground: #10110f;
+  --background: #efeee8;
+  --foreground: #11120f;
 
-  --surface: #ffffff;
-  --surface-soft: #ebeae4;
+  --surface: #f8f7f2;
+  --surface-soft: #eceae3;
 
-  --dark: #10110f;
-  --dark-soft: #191b18;
-  --dark-muted: #252823;
+  --dark: #0b0d0a;
+  --dark-soft: #151814;
+  --dark-muted: #20231f;
 
-  --lime: #b9ff38;
-  --lime-hover: #a8ed2d;
-  --lime-soft: #eaffbd;
+  --lime: #b6ec47;
+  --lime-hover: #a8dc3f;
+  --lime-soft: #e8f5c7;
 
-  --text: #10110f;
-  --text-secondary: #5f625a;
-  --text-light: #f7f7f2;
+  --text: #11120f;
+  --text-secondary: #6a6d64;
+  --text-light: #f6f6f2;
 
-  --border: #d9d9d2;
+  --border: #d7d4cd;
   --border-dark: rgba(255, 255, 255, 0.12);
 
-  --danger: #e5484d;
+  --danger: #dd565d;
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -42,10 +42,14 @@ html {
 
 body {
   margin: 0;
+
   background: var(--background);
   color: var(--foreground);
+
   font-family: var(--font-archivo), Arial, sans-serif;
+
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 button,
@@ -53,6 +57,10 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+button {
+  cursor: pointer;
 }
 
 a {
@@ -79,8 +87,112 @@ img {
   margin-inline: auto;
 }
 
+/* Grano muy ligero para evitar un fondo digital demasiado perfecto */
+.tdl-grain {
+  opacity: 0.2;
+  background-image:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(255, 255, 255, 0.11) 0.6px,
+      transparent 0.8px
+    ),
+    radial-gradient(
+      circle at 70% 50%,
+      rgba(255, 255, 255, 0.06) 0.6px,
+      transparent 0.8px
+    );
+  background-size:
+    5px 5px,
+    7px 7px;
+  mix-blend-mode: soft-light;
+}
+
+/* Bordes irregulares de los recortes */
+.tdl-collage-back {
+  clip-path: polygon(
+    6% 2%,
+    97% 0,
+    100% 90%,
+    94% 100%,
+    2% 96%,
+    0 8%
+  );
+}
+
+.tdl-paper-one {
+  clip-path: polygon(
+    4% 3%,
+    97% 0,
+    100% 89%,
+    93% 100%,
+    0 96%,
+    3% 8%
+  );
+  transform: rotate(-5deg);
+}
+
+.tdl-paper-two {
+  clip-path: polygon(
+    2% 6%,
+    96% 0,
+    100% 92%,
+    4% 100%,
+    0 10%
+  );
+  transform: rotate(2deg);
+}
+
+/* Simulación de malla de cancha */
+.tdl-fence {
+  background-image:
+    linear-gradient(
+      45deg,
+      transparent 46%,
+      rgba(255, 255, 255, 0.42) 48%,
+      rgba(255, 255, 255, 0.42) 52%,
+      transparent 54%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 46%,
+      rgba(255, 255, 255, 0.42) 48%,
+      rgba(255, 255, 255, 0.42) 52%,
+      transparent 54%
+    );
+
+  background-size: 22px 22px;
+}
+
+/* Texto tipo anotación.
+   Después podemos cambiarlo por una fuente más personalizada. */
+.tdl-handwritten {
+  font-family: var(--font-archivo), Arial, sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+}
+
 @media (max-width: 768px) {
   .tdl-container {
     width: min(calc(100% - 24px), var(--container));
   }
+}
+
+.tdl-noise-soft {
+  background-image:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(0, 0, 0, 0.045) 0.6px,
+      transparent 0.8px
+    ),
+    radial-gradient(
+      circle at 70% 50%,
+      rgba(0, 0, 0, 0.03) 0.6px,
+      transparent 0.8px
+    );
+  background-size:
+    6px 6px,
+    8px 8px;
+  opacity: 0.35;
 }

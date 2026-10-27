@@ -1,110 +1,120 @@
-import { MapPin, ShieldCheck, Users } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 
 export function Hero() {
   return (
-    <section className="relative min-h-205 overflow-hidden bg-(--dark) text-white">
-      <div className="absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(185,255,56,.11),transparent_32%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,#10110f_0%,#10110f_48%,rgba(16,17,15,.78)_70%,#10110f_100%)]" />
+    <section className="relative min-h-[900px] overflow-hidden bg-[#0b0d0a] text-white">
+      {/* Textura general */}
+      <div className="tdl-grain pointer-events-none absolute inset-0 z-30" />
+
+      {/* Glow muy sutil */}
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute top-[18%] right-[8%] h-[600px] w-[600px] rounded-full bg-(--lime) opacity-[0.025] blur-3xl" />
+
+        <div className="absolute -bottom-28 -left-12 h-72 w-8 -rotate-[8deg] bg-(--lime) opacity-70" />
       </div>
 
-      <div className="tdl-container relative flex min-h-205 items-center pt-24">
-        <div className="max-w-190 py-24">
-          <div className="mb-8 flex items-center gap-3">
-            <span className="h-px w-10 bg-(--lime)" />
+      {/* =====================================================
+          COLLAGE DERECHO
+          Se coloca fuera del grid para conservar su proporción
+      ====================================================== */}
+      <div className="pointer-events-none absolute top-[50%] right-[-1%] z-0 hidden w-[58vw] max-w-[1050px] -translate-y-[47%] lg:block">
+        <div
+          className="
+            relative
+            [mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.45)_8%,black_20%,black_100%)]
+            [-webkit-mask-image:linear-gradient(to_right,transparent_0%,rgba(0,0,0,0.45)_8%,black_20%,black_100%)]
+          "
+        >
+          <Image
+            src="/images/hero-llano-collage.png"
+            alt="Collage inspirado en una cancha de fútbol de barrio"
+            width={1536}
+            height={1024}
+            priority
+            sizes="58vw"
+            className="h-auto w-full"
+          />
+        </div>
+      </div>
 
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-(--lime)">
+      {/* Oscurecimiento inferior para integrar collage */}
+      <div className="pointer-events-none absolute right-0 bottom-0 z-10 hidden h-44 w-[62%] bg-[linear-gradient(180deg,transparent,#0b0d0a)] opacity-60 lg:block" />
+
+      {/* =====================================================
+          CONTENIDO
+      ====================================================== */}
+      <div className="tdl-container relative z-20 flex min-h-[900px] items-center pt-24">
+        <div className="w-full py-20 lg:w-[52%]">
+          {/* Eyebrow */}
+          <div className="mb-8 flex items-center gap-4">
+            <span className="h-px w-12 bg-(--lime)" />
+
+            <span className="text-[11px] font-bold uppercase tracking-[0.3em] text-[#b8bab3]">
               El fútbol real también cuenta
             </span>
           </div>
 
-          <h1 className="tdl-display text-[clamp(4rem,8vw,8rem)] leading-[0.84] tracking-[-0.06em]">
-            TALENTO
+          {/* Titular */}
+          <h1 className="tdl-display max-w-[720px] text-[clamp(3.5rem,5.25vw,6rem)] leading-[0.8] tracking-[-0.06em]">
+            EL TALENTO
             <br />
-            DE{" "}
+            NO SIEMPRE
+            <br />
+            NACE
+            <br />
+            BAJO LOS
+            <br />
+
             <span className="text-(--lime)">
-              LLANO
+              REFLECTORES.
             </span>
           </h1>
 
-          <p className="mt-9 max-w-xl text-lg leading-8 text-white/65">
-            Una plataforma creada para que jugadores con talento
-            puedan mostrar quiénes son y ser encontrados por visores
-            vinculados a instituciones deportivas.
+          {/* Descripción */}
+          <p className="mt-9 max-w-[555px] text-base leading-8 text-[#a9aba5] md:text-lg">
+            Una plataforma para que jugadores con talento puedan mostrar
+            quiénes son y ser encontrados por visores vinculados a
+            instituciones deportivas.
           </p>
 
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button href="/register" showArrow>
+          {/* Botones */}
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link
+              href="/register"
+              className="inline-flex h-14 items-center gap-6 rounded-full bg-(--lime) px-8 text-sm font-bold text-black transition-transform duration-200 hover:-translate-y-0.5"
+            >
               Crear mi perfil
-            </Button>
 
-            <Button
+              <ArrowUpRight size={17} />
+            </Link>
+
+            <Link
               href="/#como-funciona"
-              variant="ghost"
+              className="inline-flex h-14 items-center rounded-full border border-white/35 px-8 text-sm font-semibold text-white transition-colors duration-200 hover:bg-white hover:text-black"
             >
               Conocer cómo funciona
-            </Button>
+            </Link>
           </div>
 
-          <div className="mt-16 grid max-w-2xl gap-6 border-t border-white/10 pt-8 sm:grid-cols-3">
-            <div className="flex gap-3">
-              <Users
-                className="mt-1 text-(--lime)"
-                size={21}
-              />
+          {/* Detalle editorial */}
+          <div className="mt-14 flex items-center gap-5">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/35">
+              TDL
+            </span>
 
-              <div>
-                <strong className="block text-sm">
-                  Talento real
-                </strong>
+            <span className="h-px w-16 bg-white/20" />
 
-                <span className="text-xs text-white/45">
-                  Perfiles deportivos
-                </span>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <ShieldCheck
-                className="mt-1 text-(--lime)"
-                size={21}
-              />
-
-              <div>
-                <strong className="block text-sm">
-                  Instituciones
-                </strong>
-
-                <span className="text-xs text-white/45">
-                  Verificación y confianza
-                </span>
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <MapPin
-                className="mt-1 text-(--lime)"
-                size={21}
-              />
-
-              <div>
-                <strong className="block text-sm">
-                  Desde cualquier cancha
-                </strong>
-
-                <span className="text-xs text-white/45">
-                  México
-                </span>
-              </div>
-            </div>
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+              México · 2026
+            </span>
           </div>
         </div>
       </div>
 
-      <div className="pointer-events-none absolute -bottom-7.5 -right-7.5 hidden text-[220px] font-black leading-none text-white/2.5 xl:block">
-        TDL
-      </div>
+      {/* Línea inferior */}
+      <div className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-px bg-white/[0.05]" />
     </section>
   );
 }
