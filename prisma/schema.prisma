@@ -122,10 +122,17 @@ enum InstitutionScoutStatus {
 enum LegalDocumentType {
   TERMS_OF_USE
   PRIVACY_NOTICE
+  PRIVACY_NOTICE_SIMPLIFIED
   COMMUNITY_GUIDELINES
   CHILD_SAFETY_POLICY
   MINOR_AUTHORIZATION
   MEDIA_AUTHORIZATION
+  INSTITUTION_SCOUT_DATA_AGREEMENT
+}
+
+enum LegalRecordAction {
+  ACCEPTED
+  ACKNOWLEDGED
 }
 
 enum ConsentType {
@@ -133,6 +140,7 @@ enum ConsentType {
   PHOTO_PUBLICATION
   VIDEO_PUBLICATION
   SCOUT_PROFILE_ACCESS
+  INSTITUTION_DATA_TRANSFER
   SPORTS_OPPORTUNITY_CONTACT
   OPTIONAL_COMMUNICATIONS
 }
@@ -409,6 +417,7 @@ model LegalDocumentVersion {
 
   isActive Boolean @default(false)
 
+  contentText String? @db.Text
   contentHash String?
 
   createdAt DateTime @default(now())
@@ -430,13 +439,17 @@ model LegalAcceptance {
   user            User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   documentVersion LegalDocumentVersion @relation(fields: [documentVersionId], references: [id], onDelete: Restrict)
 
+  action LegalRecordAction
+
   acceptedAt DateTime @default(now())
 
+  acceptanceMethod  String?
   evidenceReference String?
 
   @@unique([userId, documentVersionId])
   @@index([userId])
   @@index([documentVersionId])
+  @@index([action])
 }
 
 model ConsentRecord {
